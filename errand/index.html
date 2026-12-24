@@ -1,0 +1,24 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>소이의 숲속 심부름</title>
+<link rel="stylesheet" href="style.css?v=1">
+</head><body>
+<svg id="scene" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+<path fill="#ffdf85" d="M0 0h1000v800H0z"/><circle cx="170" cy="150" r="80" fill="#fff3c9"/>
+<g fill="#fff6da"><path d="M640 170a38 38 0 0 1 40-52 56 56 0 0 1 104-6 40 40 0 0 1 48 58z"/><path d="M360 90a26 26 0 0 1 30-34 40 40 0 0 1 74-2 28 28 0 0 1 30 36z"/></g>
+<path fill="#a9d98a" d="M0 470q180-120 420-30t580-70v430H0z"/>
+<g><path fill="#fff0cf" d="M770 330h110v90H770z"/><path fill="#d9482f" d="M752 334l34-62h80l34 62z"/><path fill="#8f5a34" d="M810 370h30v50h-30z"/></g>
+<g fill="#1c6b4e"><path d="M70 480l46-120 46 120zM80 420l36-100 36 100zM930 440l40-110 40 110z"/></g>
+<path fill="#5cb87c" d="M0 590q240-130 520-30t480-60v300H0z"/><path fill="#2b8f68" d="M0 720q300-90 560-20t440-40v140H0z"/>
+<g fill="#fff"><circle cx="90" cy="690" r="7"/><circle cx="250" cy="650" r="6"/><circle cx="700" cy="640" r="7"/><circle cx="930" cy="620" r="6"/></g>
+</svg>
+<main id="app"><p id="msg">게임을 불러오는 중이에요…</p></main><div id="live" aria-live="polite"></div>
+<script>
+// 게임이 시작되지 못하면 빈 배경 대신 이유를 보여 준다
+window.onerror=function(m,u,l){var a=document.getElementById('app');if(a.querySelector('button'))return;a.innerHTML='<p id="msg">게임을 시작하지 못했어요. 이 화면을 찍어서 알려주세요.<br><span id="why"></span></p>';document.getElementById('why').textContent=m+' ('+(u||'').split('/').pop()+' '+l+') '+navigator.userAgent};
+var font=document.createElement('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Jua&display=swap';document.head.appendChild(font);
+</script>
+<script src="art.js?v=1"></script><script src="english.js?v=1"></script><script src="numbers.js?v=1"></script><script src="game.js?v=1"></script>
+</body></html>
