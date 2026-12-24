@@ -118,14 +118,16 @@ window.onerror=function(m,u,l){var a=document.getElementById('app');if(a.querySe
 var font=document.createElement('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Jua&display=swap';document.head.appendChild(font);
 </script>
 <script>
-{
-const $=i=>document.getElementById(i),app=$('app');
-const rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
-const eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#43204f"/><circle cx="${x+r*.3}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
-const smile=(x,y,w=6)=>`<path d="M${x-w} ${y}q${w} ${w*1.2} ${w*2} 0" fill="none" stroke="#43204f" stroke-width="2.6" stroke-linecap="round"/>`;
-const svg=(b,t='')=>`<svg viewBox="0 0 100 100" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}>${b}</svg>`;
+// 블록 { } 대신 함수로 감싼다: 사파리 15.4는 블록 안 함수에서 V를 찾지 못했다
+(function(){
+'use strict';
+var $=i=>document.getElementById(i),app=$('app');
+var rnd=n=>Math.floor(Math.random()*n),mix=a=>{a=[...a];for(let i=a.length;i>1;){const j=rnd(i--);[a[i],a[j]]=[a[j],a[i]]}return a};
+var eye=(x,y,r=4)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#43204f"/><circle cx="${x+r*.3}" cy="${y-r*.35}" r="${r*.35}" fill="#fff"/>`;
+var smile=(x,y,w=6)=>`<path d="M${x-w} ${y}q${w} ${w*1.2} ${w*2} 0" fill="none" stroke="#43204f" stroke-width="2.6" stroke-linecap="round"/>`;
+var svg=(b,t='')=>`<svg viewBox="0 0 100 100" ${t?`role="img" aria-label="${t}"`:'aria-hidden="true"'}>${b}</svg>`;
 // 낱말 그림
-const W={
+var W={
 cat:`<path d="M20 44 22 12l22 16h12l22-16 2 32z" fill="#f49b42"/><ellipse cx="50" cy="55" rx="34" ry="31" fill="#f49b42"/><path d="M27 20v14l10-7zM73 20v14l-10-7z" fill="#ffc6c6"/><path d="M50 25v13M40 27l2 10M60 27l-2 10" stroke="#c96a1c" stroke-width="4" stroke-linecap="round"/><ellipse cx="50" cy="66" rx="16" ry="12" fill="#fff0dc"/>${eye(36,52,5)}${eye(64,52,5)}<path d="M46 60h8l-4 5z" fill="#d93a72"/>${smile(50,68,5)}<path d="M8 58l16 3M8 70l16-3M92 58l-16 3M92 70l-16-3" stroke="#43204f" stroke-width="2"/>`,
 dog:`<ellipse cx="50" cy="52" rx="31" ry="34" fill="#e8c08a"/><path d="M26 24C8 22 6 56 14 68s18-6 17-22zM74 24c18-2 20 32 12 44s-18-6-17-22z" fill="#8f5a34"/><ellipse cx="50" cy="66" rx="19" ry="16" fill="#fff4df"/>${eye(38,46,5)}${eye(62,46,5)}<ellipse cx="50" cy="59" rx="7" ry="5" fill="#43204f"/><path d="M44 72h12v7a6 6 0 0 1-12 0z" fill="#ff7f8f"/><path d="M50 63v8m-9-1q5 5 9 1 4 4 9-1" fill="none" stroke="#43204f" stroke-width="2.5"/>`,
 pig:`<path d="M20 38 18 14l24 10zM80 38l2-24-24 10z" fill="#e9779a"/><circle cx="50" cy="54" r="35" fill="#ffabc0"/>${eye(34,46,5)}${eye(66,46,5)}<ellipse cx="50" cy="61" rx="16" ry="12" fill="#ee7f9f"/><ellipse cx="44" cy="61" rx="3" ry="5" fill="#8c2f50"/><ellipse cx="56" cy="61" rx="3" ry="5" fill="#8c2f50"/>${smile(50,77,6)}`,
@@ -159,30 +161,30 @@ bike:`<g fill="none" stroke-linecap="round" stroke-linejoin="round"><circle cx="
 kite:`<path d="M58 4 90 34 46 68 26 30z" fill="#ffd95a"/><path d="M58 4 26 30l27 3z" fill="#e8344a"/><path d="M90 34 46 68l7-35z" fill="#3f86e0"/><path d="M58 4l-5 29-7 35M26 30l27 3 37 1" stroke="#fff" stroke-width="3" fill="none"/><path d="M46 68q-20 2-14 14t-18 12" fill="none" stroke="#43204f" stroke-width="3"/><path d="M34 70l-8 8 12 2zM22 84l-2 11 11-5z" fill="#d93a72"/>`,
 bone:`<g transform="rotate(-35 50 50)" fill="#fff6e0" stroke="#cfae7c" stroke-width="4"><path d="M26 42a11 11 0 1 0-15 8 11 11 0 1 0 15 8h48a11 11 0 1 0 15-8 11 11 0 1 0-15-8z"/></g>`
 };
-const berry=`<path d="M50 92C18 76 8 42 26 32q12-6 24 2 12-8 24-2c18 10 8 44-24 60z" fill="#ee3d57"/><path d="M50 36 30 22l14 1 6-14 6 14 14-1z" fill="#43a35a"/><g fill="#ffe08a"><ellipse cx="34" cy="50" rx="3" ry="4"/><ellipse cx="50" cy="54" rx="3" ry="4"/><ellipse cx="66" cy="50" rx="3" ry="4"/><ellipse cx="42" cy="68" rx="3" ry="4"/><ellipse cx="58" cy="68" rx="3" ry="4"/></g>`;
+var berry=`<path d="M50 92C18 76 8 42 26 32q12-6 24 2 12-8 24-2c18 10 8 44-24 60z" fill="#ee3d57"/><path d="M50 36 30 22l14 1 6-14 6 14 14-1z" fill="#43a35a"/><g fill="#ffe08a"><ellipse cx="34" cy="50" rx="3" ry="4"/><ellipse cx="50" cy="54" rx="3" ry="4"/><ellipse cx="66" cy="50" rx="3" ry="4"/><ellipse cx="42" cy="68" rx="3" ry="4"/><ellipse cx="58" cy="68" rx="3" ry="4"/></g>`;
 // 소풍 친구들 (직접 만든 캐릭터)
-const P={
+var P={
 gurumi:['구르미',`<path d="M34 80v14M64 80v14" stroke="#6f7fc0" stroke-width="9" stroke-linecap="round"/><path d="M18 78a17 17 0 0 1-4-33 20 20 0 0 1 24-26 22 22 0 0 1 36 4 19 19 0 0 1 14 29 16 16 0 0 1-8 27z" fill="#fff"/><path d="M18 78a17 17 0 0 1-10-9q26 8 80-10a16 16 0 0 1-8 20z" fill="#cfdcf7"/><ellipse cx="50" cy="53" rx="22" ry="19" fill="#9fb0ea"/><path d="M28 45q-16-3-15 8 9 7 17-1zM72 45q16-3 15 8-9 7-17-1z" fill="#8496da"/>${eye(42,51,4)}${eye(58,51,4)}${smile(50,60,4)}<circle cx="36" cy="59" r="4" fill="#ffb3cf"/><circle cx="64" cy="59" r="4" fill="#ffb3cf"/>`],
 popo:['포포',`<path d="M22 60Q0 50 6 30q14 0 24 20zM78 60q22-10 16-30-14 0-24 20z" fill="#ffd95a"/><path d="M72 84q22 4 20-14" fill="none" stroke="#2fa79f" stroke-width="9" stroke-linecap="round"/><ellipse cx="50" cy="72" rx="26" ry="23" fill="#48c5b8"/><ellipse cx="50" cy="77" rx="15" ry="16" fill="#e4fbe9"/><path d="M34 16 29 2l15 9zM66 16 71 2l-15 9z" fill="#ff8a5c"/><path d="M50 8c26 0 32 18 30 30S66 58 50 58 22 50 20 38 24 8 50 8z" fill="#5bd6c8"/><path d="M50 58c-14 0-24-5-28-13q28 8 56 0c-4 8-14 13-28 13z" fill="#37b3a8"/>${eye(36,32,5.5)}${eye(64,32,5.5)}<circle cx="46" cy="42" r="1.6" fill="#1d7a73"/><circle cx="54" cy="42" r="1.6" fill="#1d7a73"/>${smile(50,46,6)}<circle cx="27" cy="42" r="4.5" fill="#ff9d86"/><circle cx="73" cy="42" r="4.5" fill="#ff9d86"/><path d="M34 93h12M54 93h12" stroke="#2fa79f" stroke-width="9" stroke-linecap="round"/>`],
 tori:['토리',`<path d="M72 88c30-4 28-44 10-46-12 0-12 14-4 16-2 14-10 14-14 18z" fill="#a8553a"/><ellipse cx="48" cy="68" rx="29" ry="27" fill="#d9825a"/><ellipse cx="48" cy="77" rx="17" ry="17" fill="#ffe6cc"/><path d="M12 48C14 20 32 14 48 14s34 6 36 34q-36 12-72 0z" fill="#7a4a8c"/><path d="M12 48q36 12 72 0-1-7-4-13-32 10-64 0-3 6-4 13z" fill="#5c3370"/><path d="M48 15q-2-8 6-11" fill="none" stroke="#5c3370" stroke-width="6" stroke-linecap="round"/>${eye(36,63,4.5)}${eye(60,63,4.5)}<ellipse cx="48" cy="68" rx="3" ry="2" fill="#43204f"/>${smile(48,71,4)}<circle cx="27" cy="70" r="4" fill="#ff9d86"/><circle cx="69" cy="70" r="4" fill="#ff9d86"/><path d="M34 94h9M53 94h9" stroke="#a8553a" stroke-width="8" stroke-linecap="round"/>`]
 };
 // 주인공 소이: 머리 모양·머리색·옷 색을 바꿀 수 있다
-const HAIR=['#3b2630','#7a452c','#c9824a'],WEAR=['#e8344a','#ffc52e','#3f86e0','#8b62c9'],
+var HAIR=['#3b2630','#7a452c','#c9824a'],WEAR=['#e8344a','#ffc52e','#3f86e0','#8b62c9'],
 soi=(m=save.look)=>{const h=HAIR[m.color],w=WEAR[m.wear],back=[`<path d="M22 34a28 28 0 0 1 56 0v22q0 8-9 8H31q-9 0-9-8z" fill="${h}"/>`,`<path d="M26 38Q6 34 8 58q8 8 16-6zM74 38q20-4 18 20-8 8-16-6z" fill="${h}"/><circle cx="24" cy="39" r="4.5" fill="${w}"/><circle cx="76" cy="39" r="4.5" fill="${w}"/>`,`<path d="M22 34a28 28 0 0 1 56 0l4 46q-10 6-18 0H36q-8 6-18 0z" fill="${h}"/>`][m.style];
 return svg(back+`<path d="M43 82v13M57 82v13" stroke="#f6c9a4" stroke-width="6"/><path d="M37 96h9M54 96h9" stroke="#43204f" stroke-width="6" stroke-linecap="round"/><path d="M38 66 27 76M62 66l11 10" stroke="#f6c9a4" stroke-width="6" stroke-linecap="round"/><path d="M39 60h22l9 27H30z" fill="${w}"/><path d="M39 60q11 12 22 0l2 7q-13 10-26 0z" fill="#fff"/><circle cx="50" cy="38" r="25" fill="#ffdcbd"/><path d="M23 40C20 16 36 9 50 9s30 7 27 31q-5-5-7-13-18 6-37-2-3 10-10 15z" fill="${h}"/>${eye(40,42,4)}${eye(60,42,4)}${smile(50,50,5)}<circle cx="33" cy="49" r="4" fill="#ff9d9d" opacity=".75"/><circle cx="67" cy="49" r="4" fill="#ff9d9d" opacity=".75"/><path d="M66 18q-8-9-9 0t9 0q8 8 9 0t-9 0z" fill="${w}"/>`,'소이')};
-const I={home:'<path d="M10 52 50 16l40 36v38H60V64H40v26H10z" fill="#43204f"/>',on:'<path d="M10 36h20l26-22v72L30 64H10z" fill="#43204f"/><path d="M68 34q14 16 0 32M80 22q26 28 0 56" fill="none" stroke="#43204f" stroke-width="8" stroke-linecap="round"/>',off:'<path d="M10 36h20l26-22v72L30 64H10z" fill="#43204f"/><path d="M68 38l24 24M92 38 68 62" stroke="#43204f" stroke-width="8" stroke-linecap="round"/>'};
+var I={home:'<path d="M10 52 50 16l40 36v38H60V64H40v26H10z" fill="#43204f"/>',on:'<path d="M10 36h20l26-22v72L30 64H10z" fill="#43204f"/><path d="M68 34q14 16 0 32M80 22q26 28 0 56" fill="none" stroke="#43204f" stroke-width="8" stroke-linecap="round"/>',off:'<path d="M10 36h20l26-22v72L30 64H10z" fill="#43204f"/><path d="M68 38l24 24M92 38 68 62" stroke="#43204f" stroke-width="8" stroke-linecap="round"/>'};
 // 단계별 낱말: 한 칸이 한 소리
-const LV=[['cat','dog','pig','fox','hen','bug','sun','hat','bed','cup','bus','box','jam','net','pen','map'],['frog','star','drum','flag','crab','tent','lamp','milk'],['ship','fish','shell','chick','cake','bike','kite','bone']];
-const units=w=>w.match(/sh|ch|ck|ll|./g),vowel=c=>'aeiou'.includes(c);
-const words=[].concat(...LV),all=[...Object.keys(P),...words],pic=k=>P[k]?svg(P[k][1],P[k][0]):svg(W[k],k);
-const N=['','한','두','세','네','다섯','여섯'],ga=n=>[1,3,6,7,8].includes(n)?'이':'가';
-let save={stickers:[],word:1,math:1,mute:false,look:{style:0,color:0,wear:0}};
+var LV=[['cat','dog','pig','fox','hen','bug','sun','hat','bed','cup','bus','box','jam','net','pen','map'],['frog','star','drum','flag','crab','tent','lamp','milk'],['ship','fish','shell','chick','cake','bike','kite','bone']];
+var units=w=>w.match(/sh|ch|ck|ll|./g),vowel=c=>'aeiou'.includes(c);
+var words=[].concat(...LV),all=[...Object.keys(P),...words],pic=k=>P[k]?svg(P[k][1],P[k][0]):svg(W[k],k);
+var N=['','한','두','세','네','다섯','여섯'],ga=n=>[1,3,6,7,8].includes(n)?'이':'가';
+var save={stickers:[],word:1,math:1,mute:false,look:{style:0,color:0,wear:0}};
 try{Object.assign(save,JSON.parse(localStorage.getItem('picnic-v1'))||{})}catch(e){}
-const keep=()=>{try{localStorage.setItem('picnic-v1',JSON.stringify(save))}catch(e){}};
-let S={scr:'home'},ac,utter,fresh=true;
+var keep=()=>{try{localStorage.setItem('picnic-v1',JSON.stringify(save))}catch(e){}};
+var S={scr:'home'},ac,utter,fresh=true;
 // 소리
-const hush=()=>{if(self.speechSynthesis)speechSynthesis.cancel()};
-const hasVoice=l=>!!self.speechSynthesis&&speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith(l));
+var hush=()=>{if(self.speechSynthesis)speechSynthesis.cancel()};
+var hasVoice=l=>!!self.speechSynthesis&&speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith(l));
 function speak(parts){ // [[문장,'ko'|'en',속도]]
   $('live').textContent=parts.map(p=>p[0]).join(' ');
   if(save.mute||!self.speechSynthesis)return;
@@ -190,7 +192,7 @@ function speak(parts){ // [[문장,'ko'|'en',속도]]
     const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.replace('_','-')==u.lang)||vs.find(v=>v.lang.startsWith(l));if(v)u.voice=v;u.rate=r||.85;speechSynthesis.speak(u);return u})}catch(e){}
 }
 function tune(ns,d=.11){if(save.mute)return;try{if(!ac)ac=new (self.AudioContext||self.webkitAudioContext)();ac.resume();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
-const good=()=>tune([523,659,784,1047]),soft=()=>tune([330,294],.13);
+var good=()=>tune([523,659,784,1047]),soft=()=>tune([330,294],.13);
 // 문제 만들기
 function wordRounds(){
   const L=save.word,ws=LV[L-1],bag=L==3?['sh','ch','a','i','o','n','t','p','m']:[...'abcdefghijmnoprstu'];
@@ -208,14 +210,14 @@ function mathRounds(){
     r.push({t:add?'add':'group',g,n,a,opts:mix([a,...c.slice(0,2)])})}
   return r
 }
-const R=()=>S.rounds[S.i];
-const ask=r=>'소이야, '+(r.t=='read'?'읽어 보고 그림을 찾아 줘!':r.t=='build'?'글자를 골라 낱말을 만들어 줘!':r.t=='add'?'딸기는 모두 몇 개일까?':`${r.g}개씩 ${N[r.n]} 접시, 모두 몇 개일까?`);
-const sayAsk=()=>{const r=R();speak(r.t=='build'?[[ask(r),'ko'],[r.a,'en',.7]]:[[ask(r),'ko']])};
+var R=()=>S.rounds[S.i];
+var ask=r=>'소이야, '+(r.t=='read'?'읽어 보고 그림을 찾아 줘!':r.t=='build'?'글자를 골라 낱말을 만들어 줘!':r.t=='add'?'딸기는 모두 몇 개일까?':`${r.g}개씩 ${N[r.n]} 접시, 모두 몇 개일까?`);
+var sayAsk=()=>{const r=R();speak(r.t=='build'?[[ask(r),'ko'],[r.a,'en',.7]]:[[ask(r),'ko']])};
 function begin(game){S={scr:'play',game,i:0,first:0,rounds:game=='word'?wordRounds():mathRounds()};reset()}
 function reset(){Object.assign(S,{no:[],on:[],put:[],miss:0,slip:false,done:false});fresh=true;draw();sayAsk()}
 function win(){S.done=true;if(!S.slip)S.first++;good();const r=R();
   speak(S.game=='word'?[[r.a,'en',.7],['잘했어!','ko']]:r.t=='add'?[[`${r.g} 더하기 ${r.n}${[2,4,5,9].includes(r.n)?'는':'은'} ${r.a}`,'ko']]:[[`${r.g}${ga(r.g)} ${N[r.n]} 개면 ${r.a}!`+(save.math==3?` ${r.g} 곱하기 ${r.n}도 ${r.a}!`:''),'ko']])}
-const act={
+var act={
   home(){hush();S={scr:'home'};draw()},
   mute(){save.mute=!save.mute;if(save.mute)hush();keep();draw()},
   word(){begin('word')},math(){begin('math')},book(){S={scr:'book'};draw()},
@@ -240,11 +242,11 @@ const act={
     if(left.length)save.stickers.push(k);const up=S.first>=5&&save[S.game]<3;if(up)save[S.game]++;keep();S={scr:'prize',k,game:S.game,isNew:!!left.length,up};draw();tune([523,659,784,1047,784,1047]);
     speak([['소이야, 스티커를 받았어!'+(S.up?' 이제 다음 단계야!':''),'ko'],P[k]?[P[k][0],'ko']:[k,'en',.7]])}
 };
-const total=i=>{const r=R(),k=S.on.indexOf(i)+1;return r.t=='add'?S.on.slice(0,k).reduce((s,x)=>s+(x?r.n:r.g),0):k*r.g};
-const btn=(a,v,html,c='',x='')=>`<button id="${a}${v===''?'':'-'+v}" data-a="${a}" data-v="${v}" class="${c}" ${x}>${html}</button>`;
-const mute=()=>btn('mute','',svg(save.mute?I.off:I.on),'round',`aria-label="${save.mute?'소리 켜기':'소리 끄기'}"`),home=()=>btn('home','',svg(I.home),'round','aria-label="처음으로"');
-const levels=(a,c)=>`<div class="lv">${[1,2,3].map(n=>btn(a,n,n,'',`aria-label="${n}단계" aria-pressed="${n==c}"`)).join('')}</div>`;
-const V={
+var total=i=>{const r=R(),k=S.on.indexOf(i)+1;return r.t=='add'?S.on.slice(0,k).reduce((s,x)=>s+(x?r.n:r.g),0):k*r.g};
+var btn=(a,v,html,c='',x='')=>`<button id="${a}${v===''?'':'-'+v}" data-a="${a}" data-v="${v}" class="${c}" ${x}>${html}</button>`;
+var mute=()=>btn('mute','',svg(save.mute?I.off:I.on),'round',`aria-label="${save.mute?'소리 켜기':'소리 끄기'}"`),home=()=>btn('home','',svg(I.home),'round','aria-label="처음으로"');
+var levels=(a,c)=>`<div class="lv">${[1,2,3].map(n=>btn(a,n,n,'',`aria-label="${n}단계" aria-pressed="${n==c}"`)).join('')}</div>`;
+var V={
 home:()=>`<div class="top"><span style="flex:1"></span>${mute()}</div><div class="home"><h1>소이의 몽글 소풍</h1>
 <div class="pals">${['gurumi','soi','popo','tori'].map(k=>btn('pal',k,k=='soi'?soi():pic(k))).join('')}</div>
 <div class="menu"><div class="card">${btn('word','','<b>abc</b>영어 낱말')}${levels('lw',save.word)}</div><div class="card">${btn('math','',`<b>${svg(berry).repeat(3)}</b>딸기 세기`)}${levels('lm',save.math)}</div>${btn('dress','','소이 꾸미기','book')}${btn('book','',`스티커북 ${save.stickers.length} / ${all.length}`,'book')}</div>
@@ -269,7 +271,7 @@ book:()=>`<div class="top">${home()}<h2>스티커북</h2>${mute()}</div><div cla
 };
 function draw(){const id=document.activeElement&&document.activeElement.id;app.innerHTML=V[S.scr]();fresh=false;if(id&&$(id))$(id).focus({preventScroll:true})}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(b){const v=b.dataset.v;act[b.dataset.a](S.game=='math'&&b.dataset.a=='pick'?+v:v)}});
-const start=d=>{if(d&&d.scr)S=d;draw();setTimeout(()=>{if(S.scr=='home'&&!hasVoice('en')){S.novoice=true;draw()}},2500)};
-const hot=self.claude&&self.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
-}
+var start=d=>{if(d&&d.scr)S=d;draw();setTimeout(()=>{if(S.scr=='home'&&!hasVoice('en')){S.novoice=true;draw()}},2500)};
+var hot=self.claude&&self.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
+})();
 </script></body></html>
