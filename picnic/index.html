@@ -3,13 +3,12 @@
 <title>소이의 몽글 소풍</title>
 <meta name="claude:search" content="A Korean-language learning game for young children with two short games: reading and building English phonics words, and adding or counting equal groups of strawberries, each in three levels. Players tap pictures, letter tiles and plates, hear words spoken, dress up the heroine, and collect stickers. Candy-coloured picnic hills with a girl and three original animal friends.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Jua&display=swap">
 <style>
 :root{color-scheme:light;--ink:#43204f;--pink:#ff7fa6;--deep:#d93a72;--sky:#58c7e8;--butter:#ffd95a;--cream:#fff8e6}
 *{box-sizing:border-box;min-width:0}
 html,body{height:100%}
 body{margin:0;background:var(--sky);color:var(--ink);font:18px/1.4 Jua,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
-#scene{position:fixed;inset:0;width:100%;height:100%;z-index:-1}
+#scene{position:fixed;top:0;left:0;width:100%;height:100%;z-index:-1}
 button{font:inherit;color:inherit;border:0;cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
 button:focus-visible{outline:4px solid var(--ink);outline-offset:3px}
 svg{display:block}
@@ -19,50 +18,50 @@ svg{display:block}
 .round svg{width:28px;height:28px}
 .dots{flex:1;display:flex;justify-content:center;gap:8px}
 .dots{align-items:end}
-.dots i{position:relative;width:clamp(20px,5.5vw,44px);height:clamp(14px,3vw,20px);border-radius:50%;background:#ffffff8c}
+.dots i{position:relative;width:max(20px,min(5.5vw,44px));height:max(14px,min(3vw,20px));border-radius:50%;background:#ffffff8c}
 .dots i.on{background:var(--butter);box-shadow:inset -3px -4px 0 #f2b134}
 .dots i.now{background:var(--cream)}
-.dots i svg{position:absolute;left:50%;bottom:30%;width:clamp(46px,10vmin,76px);height:auto;transform:translateX(-50%)}
-.trail{min-height:clamp(58px,11vmin,84px);align-items:end}
-h1{font-size:clamp(44px,10vmin,76px);line-height:1.05;margin:0;text-align:center;font-weight:400}
+.dots i svg{position:absolute;left:50%;bottom:30%;width:max(46px,min(10vmin,76px));height:auto;transform:translateX(-50%)}
+.trail{min-height:max(58px,min(11vmin,84px));align-items:end}
+h1{font-size:max(44px,min(10vmin,76px));line-height:1.05;margin:0;text-align:center;font-weight:400}
 .home{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:16px}
 .pals{display:flex;justify-content:center;align-items:end}
 .pals button{background:none;padding:0;width:min(30%,31vh)}
 .pals button{width:min(24%,25vh);margin-inline:-1%}.pals #pal-soi{width:min(34%,37vh)}
 .pals svg,.host svg{width:100%;height:auto}
 .menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
-.menu button{border-radius:28px;padding:16px 10px 20px;font-size:clamp(22px,5vw,34px);line-height:1.15;background:var(--cream);box-shadow:0 8px 0 #43204f33}
-.menu b{display:flex;justify-content:center;align-items:center;gap:6px;height:clamp(48px,11vh,84px);font:700 clamp(38px,8vmin,60px)/1 Andika,"Comic Sans MS",sans-serif;color:var(--deep)}
-.menu b svg{width:clamp(32px,8vmin,54px)}
-.menu .book{background:var(--butter);padding:14px 8px;font-size:clamp(20px,4vw,28px)}
+.menu button{border-radius:28px;padding:16px 10px 20px;font-size:max(22px,min(5vw,34px));line-height:1.15;background:var(--cream);box-shadow:0 8px 0 #43204f33}
+.menu b{display:flex;justify-content:center;align-items:center;gap:6px;height:max(48px,min(11vh,84px));font:700 max(38px,min(8vmin,60px))/1 Andika,"Comic Sans MS",sans-serif;color:var(--deep)}
+.menu b svg{width:max(32px,min(8vmin,54px))}
+.menu .book{background:var(--butter);padding:14px 8px;font-size:max(20px,min(4vw,28px))}
 .card{background:var(--cream);border-radius:28px;box-shadow:0 8px 0 #43204f33;padding-bottom:14px}.menu .card>button{width:100%;background:none;box-shadow:none;padding-bottom:8px}
-.lv{display:flex;justify-content:center;gap:8px}.menu .lv button{width:clamp(44px,9vw,64px);height:44px;padding:0;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 3px #f3cfdb;font-size:22px}.menu .lv button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none}
+.lv{display:flex;justify-content:center;gap:8px}.menu .lv button{width:max(44px,min(9vw,64px));height:44px;padding:0;border-radius:22px;background:#fff;box-shadow:inset 0 0 0 3px #f3cfdb;font-size:22px}.menu .lv button[aria-pressed=true]{background:var(--deep);color:#fff;box-shadow:none}
 .dress{flex:1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:center}.dress .me svg{width:100%;height:auto;max-height:72vh}.opt{background:var(--cream);border-radius:24px;padding:12px 16px;margin-bottom:12px;font-size:21px}.opt div{display:flex;flex-wrap:wrap;gap:10px;margin-top:6px}.opt button{width:58px;height:58px;border-radius:18px;background:#fff;padding:3px;box-shadow:inset 0 0 0 3px #f3cfdb}.opt button.sw{border-radius:50%}.opt button[aria-pressed=true]{box-shadow:0 0 0 4px var(--cream),0 0 0 8px var(--deep)}.opt svg{width:100%;height:100%}
 button:active{transform:translateY(4px)}
 .play{flex:1;display:flex;flex-direction:column;justify-content:space-evenly;gap:14px;padding-top:10px}
 .ask{display:flex;align-items:center;justify-content:center;gap:12px}
-.host{width:clamp(74px,17vmin,130px);flex:none}
-.say{background:var(--cream);border-radius:24px;padding:12px 18px;font-size:clamp(20px,4.4vmin,30px);line-height:1.25;text-align:left}
+.host{width:max(74px,min(17vmin,130px));flex:none}
+.say{background:var(--cream);border-radius:24px;padding:12px 18px;font-size:max(20px,min(4.4vmin,30px));line-height:1.25;text-align:left}
 .q{display:flex;flex-direction:column;justify-content:center;gap:14px}
-.word{display:flex;justify-content:center;gap:clamp(6px,2vw,14px)}
-.word span{width:clamp(78px,21vmin,150px);height:clamp(90px,24vmin,170px);border-radius:24px;background:var(--cream);display:grid;place-items:center;font:700 clamp(58px,16vmin,116px)/1 Andika,"Comic Sans MS",sans-serif;box-shadow:0 7px 0 #43204f33}
+.word{display:flex;justify-content:center;gap:max(6px,min(2vw,14px))}
+.word span{width:max(78px,min(21vmin,150px));height:max(90px,min(24vmin,170px));border-radius:24px;background:var(--cream);display:grid;place-items:center;font:700 max(58px,min(16vmin,116px))/1 Andika,"Comic Sans MS",sans-serif;box-shadow:0 7px 0 #43204f33}
 .word .gap{background:#ffffff73;box-shadow:inset 0 0 0 5px #fff;color:transparent}
 .word .v:not(.gap){color:var(--deep)}
-.word.long span{width:auto;flex:0 1 clamp(70px,19vmin,140px);font-size:clamp(44px,14vmin,104px)}
-.pic{width:clamp(110px,27vmin,210px);margin:auto;background:#fff;border-radius:30px;padding:10px}
+.word.long span{width:auto;flex:0 1 max(70px,min(19vmin,140px));font-size:max(44px,min(14vmin,104px))}
+.pic{width:max(110px,min(27vmin,210px));margin:auto;background:#fff;border-radius:30px;padding:10px}
 .pics,.nums,.tiles{display:grid;gap:12px;grid-template-columns:repeat(3,minmax(0,1fr));width:100%;max-width:760px;margin-inline:auto}
 .pics button,.nums button,.tiles button{border-radius:28px;background:#fff;box-shadow:0 8px 0 #43204f33}
-.pics button{padding:clamp(6px,1.6vmin,16px)}
+.pics button{padding:max(6px,min(1.6vmin,16px))}
 .pics svg{width:100%;height:auto;max-height:30vh}
-.nums button{font-size:clamp(42px,11vmin,82px);line-height:1;padding:clamp(14px,3.4vmin,30px) 4px}
+.nums button{font-size:max(42px,min(11vmin,82px));line-height:1;padding:max(14px,min(3.4vmin,30px)) 4px}
 .tiles{grid-template-columns:repeat(var(--t,5),minmax(0,1fr))}
-.tiles button{background:var(--butter);font:700 clamp(38px,10vmin,74px)/1.1 Andika,"Comic Sans MS",sans-serif;padding:clamp(6px,2vmin,18px) 0 clamp(10px,3vmin,24px);border-radius:22px}
+.tiles button{background:var(--butter);font:700 max(38px,min(10vmin,74px))/1.1 Andika,"Comic Sans MS",sans-serif;padding:max(6px,min(2vmin,18px)) 0 max(10px,min(3vmin,24px));border-radius:22px}
 button.no{opacity:.35;animation:no .4s}
 button.used{visibility:hidden}
 button.yes,button.tip{box-shadow:0 0 0 7px var(--deep)}
 button:disabled{cursor:default}
-.plates{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:clamp(8px,2vmin,18px)}
-.plate{position:relative;width:clamp(92px,23vmin,164px);aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 9px #d8f2f6,0 6px 0 #43204f33;display:grid;place-items:center;padding:0}
+.plates{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:max(8px,min(2vmin,18px))}
+.plate{position:relative;width:max(92px,min(23vmin,164px));aspect-ratio:1;border-radius:50%;background:#fff;box-shadow:inset 0 0 0 9px #d8f2f6,0 6px 0 #43204f33;display:grid;place-items:center;padding:0}
 @media(min-width:700px) and (min-height:521px){.plate{width:min(23vmin,164px,calc((min(100vw,1000px) - 32px)/var(--n) - 18px))}}
 .plate span{display:flex;flex-wrap:wrap;justify-content:center;align-content:center;gap:2%;width:76%;height:76%}
 .plate svg{width:31%;height:auto}
@@ -70,11 +69,11 @@ button:disabled{cursor:default}
 .plate.on{box-shadow:inset 0 0 0 9px var(--butter),0 6px 0 #43204f33}
 .plate em{position:absolute;right:-4px;top:-6px;min-width:46px;height:46px;padding:0 8px;border-radius:23px;background:var(--deep);color:#fff;font-style:normal;font-size:27px;line-height:46px;text-align:center}
 .plus{font-size:56px;line-height:1}
-.eq{text-align:center;background:var(--cream);border-radius:24px;padding:12px 16px;margin:auto;font-size:clamp(25px,6vmin,46px);line-height:1.25}
+.eq{text-align:center;background:var(--cream);border-radius:24px;padding:12px 16px;margin:auto;font-size:max(25px,min(6vmin,46px));line-height:1.25}
 .eq small{display:block;font-size:.72em}
-.next{align-self:center;background:var(--deep);color:#fff;border-radius:32px;font-size:clamp(26px,5vmin,36px);padding:14px 46px;box-shadow:0 7px 0 #43204f55}
+.next{align-self:center;background:var(--deep);color:#fff;border-radius:32px;font-size:max(26px,min(5vmin,36px));padding:14px 46px;box-shadow:0 7px 0 #43204f55}
 .prize{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center}
-.prize h1{font-size:clamp(34px,8vmin,60px)}
+.prize h1{font-size:max(34px,min(8vmin,60px))}
 .prize .big{width:min(56vw,36vh);background:#fff;border-radius:36px;padding:16px;box-shadow:0 9px 0 #43204f33;animation:pop .6s}
 .row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center}
 .row .alt{background:var(--cream);color:var(--ink)}
@@ -94,11 +93,14 @@ button:disabled{cursor:default}
  .play{display:grid;grid-template-columns:1fr 1fr;align-items:center}.play .ask{grid-column:1/-1}.host{width:60px}.next{grid-column:2;justify-self:center}
  .prize{gap:10px}.prize .big{width:34vh}}
 .top{flex:none}
-@media(min-width:700px) and (orientation:landscape){.q:has(.pic){flex-direction:row;align-items:center;gap:28px}.q:has(.pic) .pic,.q:has(.pic) .word{margin:0}.q:has(.pic) .word.long{flex:0 1 580px}
- .opt button{width:clamp(58px,11vh,88px);height:clamp(58px,11vh,88px)}}
+@media(min-width:700px) and (orientation:landscape){.q.haspic{flex-direction:row;align-items:center;gap:28px}.q.haspic .pic,.q.haspic .word{margin:0}.q.haspic .word.long{flex:0 1 580px}
+ .opt button{width:max(58px,min(11vh,88px));height:max(58px,min(11vh,88px))}}
 @media(min-width:700px) and (min-height:521px) and (max-height:730px){.play{gap:10px;padding-top:4px}.host{width:84px}.pics{max-width:600px}.word span{height:19vmin;width:18vmin;font-size:14vmin}.next{padding:10px 42px}
  .home{gap:10px}.home h1{font-size:46px}.pals button{width:min(24%,20vh)}.pals #pal-soi{width:min(34%,28vh)}.menu{gap:12px}.menu b{height:52px}.menu button{padding-top:10px;font-size:26px}.menu .book{padding:10px;font-size:23px}}
-@media(max-height:520px) and (orientation:landscape){.q:has(.pic){gap:10px;flex-direction:column}.q:has(.pic) .word.long{flex:none;width:100%}.word.long span{flex-basis:58px;height:70px;font-size:44px}.pic{width:92px}.menu button,.menu .book{font-size:21px}.lv{gap:5px}.home h1{font-size:34px}.eq{font-size:23px;padding:6px 12px}.plate{width:76px}.trail{min-height:52px}}
+@media(max-height:520px) and (orientation:landscape){.q.haspic{gap:10px;flex-direction:column}.q.haspic .word.long{flex:none;width:100%}.word.long span{flex-basis:58px;height:70px;font-size:44px}.pic{width:92px}.menu button,.menu .book{font-size:21px}.lv{gap:5px}.home h1{font-size:34px}.eq{font-size:23px;padding:6px 12px}.plate{width:76px}.trail{min-height:52px}}
+/* 구형 사파리: flex 간격과 비율이 없을 때 */
+@supports not (inset:0){.top>*,.ask>*,.word>*,.plates>*,.lv>*,.row>*,.opt div>*{margin:4px 6px}.q>*,.play>*,.home>*,.prize>*{margin-top:8px;margin-bottom:8px}.dots i{margin:0 4px}.menu b svg{margin:0 3px}.plate span svg{margin:1%}}
+@supports not (aspect-ratio:1){.plate::before{content:"";grid-area:1/1;padding-top:100%}.plate>span{grid-area:1/1}.stickers button,.stickers div{min-height:150px}}
 @media(prefers-reduced-motion:reduce){*{animation:none!important}}
 </style></head><body>
 <svg id="scene" viewBox="0 0 1000 800" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
@@ -109,7 +111,12 @@ button:disabled{cursor:default}
 <path fill="#e9608c" d="M0 730q300-90 560-20t440-30v120H0z"/>
 <g><path stroke="#8a4a68" stroke-width="9" d="M95 590v-80M905 560v-90"/><circle cx="95" cy="480" r="46" fill="#fff0b8"/><path d="M95 526a46 46 0 0 0 40-68 56 56 0 0 1-72 56 46 46 0 0 0 32 12z" fill="#f7cf6b"/><circle cx="905" cy="436" r="52" fill="#a8e6df"/><path d="M905 488a52 52 0 0 0 45-78 62 62 0 0 1-80 66 52 52 0 0 0 35 12z" fill="#68c9c4"/></g>
 </svg>
-<main id="app"></main><div id="live" aria-live="polite"></div>
+<main id="app"><p class="note">게임을 불러오는 중이에요…</p></main><div id="live" aria-live="polite"></div>
+<script>
+// 어떤 이유로든 게임이 시작되지 못하면 빈 배경 대신 이유를 보여 준다
+window.onerror=function(m,u,l){var a=document.getElementById('app');if(a.querySelector('button'))return;a.innerHTML='<p class="note">게임을 시작하지 못했어요. 이 화면을 찍어서 알려주세요.<br><span id="why"></span></p>';document.getElementById('why').textContent=m+' ('+l+') '+navigator.userAgent};
+var font=document.createElement('link');font.rel='stylesheet';font.href='https://fonts.googleapis.com/css2?family=Andika:wght@700&family=Jua&display=swap';document.head.appendChild(font);
+</script>
 <script>
 {
 const $=i=>document.getElementById(i),app=$('app');
@@ -167,21 +174,22 @@ const I={home:'<path d="M10 52 50 16l40 36v38H60V64H40v26H10z" fill="#43204f"/>'
 // 단계별 낱말: 한 칸이 한 소리
 const LV=[['cat','dog','pig','fox','hen','bug','sun','hat','bed','cup','bus','box','jam','net','pen','map'],['frog','star','drum','flag','crab','tent','lamp','milk'],['ship','fish','shell','chick','cake','bike','kite','bone']];
 const units=w=>w.match(/sh|ch|ck|ll|./g),vowel=c=>'aeiou'.includes(c);
-const words=LV.flat(),all=[...Object.keys(P),...words],pic=k=>P[k]?svg(P[k][1],P[k][0]):svg(W[k],k);
+const words=[].concat(...LV),all=[...Object.keys(P),...words],pic=k=>P[k]?svg(P[k][1],P[k][0]):svg(W[k],k);
 const N=['','한','두','세','네','다섯','여섯'],ga=n=>[1,3,6,7,8].includes(n)?'이':'가';
 let save={stickers:[],word:1,math:1,mute:false,look:{style:0,color:0,wear:0}};
-try{Object.assign(save,JSON.parse(localStorage.getItem('picnic-v1'))||{})}catch{}
-const keep=()=>{try{localStorage.setItem('picnic-v1',JSON.stringify(save))}catch{}};
+try{Object.assign(save,JSON.parse(localStorage.getItem('picnic-v1'))||{})}catch(e){}
+const keep=()=>{try{localStorage.setItem('picnic-v1',JSON.stringify(save))}catch(e){}};
 let S={scr:'home'},ac,utter,fresh=true;
 // 소리
+const hush=()=>{if(self.speechSynthesis)speechSynthesis.cancel()};
 const hasVoice=l=>!!self.speechSynthesis&&speechSynthesis.getVoices().some(v=>v.lang.toLowerCase().startsWith(l));
 function speak(parts){ // [[문장,'ko'|'en',속도]]
   $('live').textContent=parts.map(p=>p[0]).join(' ');
   if(save.mute||!self.speechSynthesis)return;
   try{speechSynthesis.cancel();utter=parts.map(([t,l,r])=>{const u=new SpeechSynthesisUtterance(t);u.lang=l=='en'?'en-US':'ko-KR';
-    const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.replace('_','-')==u.lang)||vs.find(v=>v.lang.startsWith(l));if(v)u.voice=v;u.rate=r||.85;speechSynthesis.speak(u);return u})}catch{}
+    const vs=speechSynthesis.getVoices(),v=vs.find(v=>v.lang.replace('_','-')==u.lang)||vs.find(v=>v.lang.startsWith(l));if(v)u.voice=v;u.rate=r||.85;speechSynthesis.speak(u);return u})}catch(e){}
 }
-function tune(ns,d=.11){if(save.mute)return;try{ac??=new (self.AudioContext||webkitAudioContext)();ac.resume();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch{}}
+function tune(ns,d=.11){if(save.mute)return;try{if(!ac)ac=new (self.AudioContext||self.webkitAudioContext)();ac.resume();ns.forEach((f,i)=>{const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*d;o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 const good=()=>tune([523,659,784,1047]),soft=()=>tune([330,294],.13);
 // 문제 만들기
 function wordRounds(){
@@ -208,8 +216,8 @@ function reset(){Object.assign(S,{no:[],on:[],put:[],miss:0,slip:false,done:fals
 function win(){S.done=true;if(!S.slip)S.first++;good();const r=R();
   speak(S.game=='word'?[[r.a,'en',.7],['잘했어!','ko']]:r.t=='add'?[[`${r.g} 더하기 ${r.n}${[2,4,5,9].includes(r.n)?'는':'은'} ${r.a}`,'ko']]:[[`${r.g}${ga(r.g)} ${N[r.n]} 개면 ${r.a}!`+(save.math==3?` ${r.g} 곱하기 ${r.n}도 ${r.a}!`:''),'ko']])}
 const act={
-  home(){self.speechSynthesis?.cancel();S={scr:'home'};draw()},
-  mute(){save.mute=!save.mute;if(save.mute)self.speechSynthesis?.cancel();keep();draw()},
+  home(){hush();S={scr:'home'};draw()},
+  mute(){save.mute=!save.mute;if(save.mute)hush();keep();draw()},
   word(){begin('word')},math(){begin('math')},book(){S={scr:'book'};draw()},
   lw(v){save.word=+v;keep();draw()},lm(v){save.math=+v;keep();draw()},dress(){S={scr:'dress'};draw()},
   look(v){const[k,n]=v.split('.');save.look[k]=+n;keep();tune([659,784]);draw()},
@@ -253,15 +261,15 @@ play(){const r=R(),f=S.done,u=S.game=='word'?units(r.a):[],row=k=>`<div class="w
   o=f?'':`<div class="nums">${r.opts.map(n=>btn('pick',n,n,S.no.includes(n)?'no':'')).join('')}</div>`}
  const sayBtn=r.t=='read'?btn('help','',svg(I.on),'round','aria-label="낱말 소리 듣기"'):btn('again','',svg(I.on),'round','aria-label="다시 듣기"');
  return`<div class="top trail">${home()}<div class="dots" role="img" aria-label="${S.rounds.length}문제 중 ${S.i+1}번째">${S.rounds.map((_,i)=>`<i class="${i<S.i||i==S.i&&f?'on':i==S.i?'now':''}">${i==S.i?soi():''}</i>`).join('')}</div>${mute()}</div>
- <div class="play ${fresh?'in':''}"><div class="ask"><div class="host">${pic(S.game=='word'?'popo':'tori')}</div><div class="say">${f?'잘했어!':ask(r)}</div>${sayBtn}</div><div class="q">${q}</div>${o?`<div class="opts">${o}</div>`:''}${f?btn('next','',S.i==5?'스티커 받기':'다음','next'):''}</div>`},
+ <div class="play ${fresh?'in':''}"><div class="ask"><div class="host">${pic(S.game=='word'?'popo':'tori')}</div><div class="say">${f?'잘했어!':ask(r)}</div>${sayBtn}</div><div class="q ${r.t=='build'?'haspic':''}">${q}</div>${o?`<div class="opts">${o}</div>`:''}${f?btn('next','',S.i==5?'스티커 받기':'다음','next'):''}</div>`},
 prize:()=>`<div class="top">${home()}<span style="flex:1"></span>${mute()}</div><div class="prize"><h1>${S.up?'다음 단계로!':S.isNew?'새 스티커!':'참 잘했어!'}</h1><div class="big">${pic(S.k)}</div><div class="row">${btn(S.game,'','한 번 더','next')}${btn('book','','스티커북','next alt')}</div></div>`,
 dress:()=>{const m=save.look,o=(t,k,n,f,c='')=>`<div class="opt">${t}<div>${Array.from({length:n},(_,i)=>btn('look',k+'.'+i,f(i),c,`aria-label="${t} ${i+1}" aria-pressed="${m[k]==i}"${c?` style="background:${(k=='color'?HAIR:WEAR)[i]}"`:''}`)).join('')}</div></div>`;
  return`<div class="top">${home()}<h2>소이 꾸미기</h2>${mute()}</div><div class="dress"><div class="me">${soi()}</div><div>${o('머리 모양','style',3,i=>soi({...m,style:i}))}${o('머리 색','color',3,()=>'','sw')}${o('옷 색','wear',4,()=>'','sw')}</div></div>`},
 book:()=>`<div class="top">${home()}<h2>스티커북</h2>${mute()}</div><div class="stickers">${all.map(k=>save.stickers.includes(k)?btn('stick',k,pic(k)+(P[k]?P[k][0]:k)):`<div aria-label="아직 못 받은 스티커">${svg(P[k]?P[k][1]:W[k])}</div>`).join('')}</div>`
 };
-function draw(){const id=document.activeElement?.id;app.innerHTML=V[S.scr]();fresh=false;if(id)$(id)?.focus({preventScroll:true})}
+function draw(){const id=document.activeElement&&document.activeElement.id;app.innerHTML=V[S.scr]();fresh=false;if(id&&$(id))$(id).focus({preventScroll:true})}
 app.addEventListener('click',e=>{const b=e.target.closest('button');if(b){const v=b.dataset.v;act[b.dataset.a](S.game=='math'&&b.dataset.a=='pick'?+v:v)}});
-const start=d=>{if(d?.scr)S=d;draw();setTimeout(()=>{if(S.scr=='home'&&!hasVoice('en')){S.novoice=true;draw()}},2500)};
-const hot=self.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data);
+const start=d=>{if(d&&d.scr)S=d;draw();setTimeout(()=>{if(S.scr=='home'&&!hasVoice('en')){S.novoice=true;draw()}},2500)};
+const hot=self.claude&&self.claude.hot;if(hot&&hot.snapshot)hot.snapshot(()=>S);if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);
 }
 </script></body></html>
