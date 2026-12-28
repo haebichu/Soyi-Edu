@@ -3,19 +3,20 @@
 'use strict';
 var A=Art,mix=English.mix,rnd=English.rnd,KEY='errand-v1',DAY=864e5;
 var app=document.getElementById('app'),live=document.getElementById('live');
-var NAMES={e1:'그림 고르기',e2:'읽고 그대로 하기',e3:'이야기 읽기',add:'덧셈',sub:'뺄셈',mul:'곱셈',div:'나눗셈',mix:'섞어 하기'};
+var NAMES={e1:'그림 고르기',e2:'읽고 그대로 하기',e3:'이야기 읽기',add:'덧셈',sub:'뺄셈',mul:'곱셈',div:'나눗셈',mix:'섞어 하기',tan:'칠교놀이',path:'길 찾기'};
 // 스티커는 12장. 한 판에 두 장씩 받아 여섯 판이면 한 권이 찬다.
 var STICK=['Soyi','rabbit','dog','sheep','dragon','squirrel','cat','frog','duck','pig','cake','star'];
-var save={ver:2,used:{},turn:{},wrong:{},stickers:[],books:0,level:{add:1,sub:1,mul:1,div:1},eng:1,mute:false};
+var save={ver:2,used:{},turn:{},wrong:{},stickers:[],books:0,level:{add:1,sub:1,mul:1,div:1,tan:1,path:1},eng:1,mute:false};
 try{var old=JSON.parse(localStorage.getItem(KEY));if(old){Object.keys(save).forEach(function(k){if(old[k]!==undefined)save[k]=old[k]});
   // 숫자 문제 목록이 바뀌었으므로 예전 숫자 기록만 지운다. 스티커와 영어 기록은 그대로 둔다
-  if(old.ver!==2){save.ver=2;save.level={add:1,sub:1,mul:1,div:1};[save.used,save.wrong].forEach(function(o){Object.keys(o).forEach(function(k){if(k[0]!='e')delete o[k]})})}}}catch(e){}
+  if(old.ver!==2){save.ver=2;save.level={add:1,sub:1,mul:1,div:1};[save.used,save.wrong].forEach(function(o){Object.keys(o).forEach(function(k){if(k[0]!='e')delete o[k]})})}
+  ['tan','path'].forEach(function(k){if(!save.level[k])save.level[k]=1})}}catch(e){}
 function keep(){try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}}
 var S={scr:'home'},timer=0;
 
 // ---------- 소리
-// 영어는 미리 만든 녹음(audio/*.mp3)을 튼다. 기기 음성은 기기마다 다르고 기계음이 섞여 있어서,
-// 녹음을 못 불러왔을 때와 한국어 안내에만 쓴다.
+// 영어와 한국어 모두 미리 만든 녹음(audio/*.mp3)을 튼다. 기기 음성은 기기마다 다르고 기계음이 섞여 있어서,
+// 녹음을 못 불러왔을 때만 쓴다.
 var ac=null,run=0,said=null,clip=window.Audio?new Audio():null,ready=false,synth=window.speechSynthesis;
 var ROBOT=/albert|bad news|bahh|bells|boing|bubbles|cellos|fred|junior|ralph|kathy|trinoids|whisper|wobble|zarvox|good news|jester|organ|superstar|eddy|flo|grandma|grandpa|reed|rocko|sandy|shelley/i;
 var NICE={en:/samantha|ava|allison|nicky|zoe|aria|jenny|google/i,ko:/yuna|유나|sunhi|heami|google/i};
@@ -26,9 +27,9 @@ function mark(i){var l=document.querySelectorAll?document.querySelectorAll('.lin
 // 한 번만 부르는 콜백. 끝났다는 신호가 안 오는 기기를 위해 넉넉한 시간 뒤에는 스스로 넘어간다
 function once(f,ms){var t,g=function(){if(!g.done){g.done=true;clearTimeout(t);f()}};t=setTimeout(g,ms);return g}
 function tts(t,l,next){if(!synth)return next();try{var u=new SpeechSynthesisUtterance(t),v=voice(l);u.lang=l=='en'?'en-US':'ko-KR';if(v)u.voice=v;u.rate=.85;said=u;u.onend=u.onerror=once(next,2500+t.length*(l=='en'?130:260));synth.speak(u)}catch(e){next()}}
-function play(t,id,next){
-  if(!clip)return tts(t,'en',next);
-  var ended=once(function(){if(id==run)next()},15000),bad=false,fail=function(){if(bad||ended.done||id!=run)return;bad=true;ended.done=true;clip.onended=clip.onerror=null;clip.pause();tts(t,'en',next)};
+function play(t,l,id,next){
+  if(!clip)return tts(t,l,next);
+  var ended=once(function(){if(id==run)next()},15000),bad=false,fail=function(){if(bad||ended.done||id!=run)return;bad=true;ended.done=true;clip.onended=clip.onerror=null;clip.pause();tts(t,l,next)};
   clip.onended=ended;clip.onerror=fail;clip.src=file(t);
   var p=clip.play();if(p&&p.catch)p.catch(function(){if(id==run)fail()});
   setTimeout(function(){if(id==run&&!ended.done&&!(clip.currentTime>0))fail()},5000)}
@@ -36,17 +37,19 @@ function play(t,id,next){
 function speak(parts,wait){
   live.textContent=parts.map(function(p){return p[0]}).join(' ');
   var busy=hush(),id=run,i=0;if(save.mute)return;
-  function step(){if(id!=run)return;if(i>=parts.length)return mark(-1);var p=parts[i++],next=function(){setTimeout(step,p[1]=='en'?260:60)};mark(p[2]===undefined?-1:p[2]);if(p[1]=='en')play(p[0],id,next);else tts(p[0],'ko',function(){if(id==run)next()})}
+  function step(){if(id!=run)return;if(i>=parts.length)return mark(-1);var p=parts[i++],next=function(){if(id==run)setTimeout(step,260)};mark(p[2]===undefined?-1:p[2]);play(p[0],p[1],id,next)}
   // 멈추자마자 다시 말하게 하면 사파리가 첫 문장을 빼먹어서 잠깐 쉰다
   wait=wait||(busy?150:0);if(wait)setTimeout(step,wait);else step()}
 function lines(q){return q.text.concat(q.ask?[q.ask]:[]).map(function(t,i){return[t,'en',i]})}
 // 아이패드는 처음 누를 때 소리를 한 번 켜 두어야 나중에도 재생된다
 function wake(){if(ready||!clip||save.mute)return;ready=true;clip.src='audio/silence.mp3';var p=clip.play();if(p&&p.catch)p.catch(function(){})}
-function warm(q){if(window.fetch&&location.protocol!='file:')lines(q).forEach(function(l){fetch(file(l[0])).catch(function(){})})}
+// 지금 문제와 다음 문제의 녹음을 미리 받아 둔다
+function warm(q){if(window.fetch&&location.protocol!='file:')(eng()?lines(q):q.win?[[q.text],[q.win]]:[[q.text]].concat(solved(q))).forEach(function(l){fetch(file(l[0])).catch(function(){})})}
+function solved(q){return[[say(q.x,q.op,q.y,q.a),'ko']].concat(q.op=='÷'?[[say(q.y,'×',q.a,q.x),'ko']]:[])}
 function tune(ns,d){if(save.mute)return;try{if(!ac)ac=new (window.AudioContext||window.webkitAudioContext)();ac.resume();ns.forEach(function(f,i){var o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+i*(d||.11);o.type='triangle';o.frequency.value=f;g.gain.setValueAtTime(.16,t);g.gain.exponentialRampToValueAtTime(.001,t+.3);o.connect(g);g.connect(ac.destination);o.start(t);o.stop(t+.3)})}catch(e){}}
 
 // ---------- 문제 고르기: 다 풀기 전에는 같은 문제가 다시 나오지 않는다
-function find(id){var p=id.split('.'),src=p[0][0]=='e'?English.modes[p[0][1]]:Numbers.modes[p[0]];return src&&src[p[1]]&&src[p[1]].n>+p[2]?src[p[1]]:null}
+function find(id){var p=id.split('.'),src=p[0][0]=='e'?English.modes[p[0][1]]:Numbers.modes[p[0]]||Puzzle.modes[p[0]];return src&&src[p[1]]&&src[p[1]].n>+p[2]?src[p[1]]:null}
 function fresh(group,kind,n,eq,seen){
   var key=group+'.'+kind,u=save.used[key]||(save.used[key]=[]),left=[],i;
   for(i=0;i<n;i++)if(u.indexOf(i)<0)left.push(i);
@@ -61,21 +64,25 @@ function kinds(group,all,n){var q=(save.turn[group]||[]).filter(function(k){retu
 function build(mode,level){
   var ids;
   if(mode[0]=='e'){var m=English.modes[mode[1]];ids=kinds(mode,Object.keys(m),mode=='e3'?4:6).map(function(k){return fresh(mode,k,m[k].n)})}
+  else if(Puzzle.modes[mode]){ids=[];for(var j=0;j<3;j++)ids.push(fresh(mode,level,Puzzle.modes[mode][level].n))}
   else{ids=[];var seen=[],four=mix(['add','sub','mul','div']);for(var i=0;i<6;i++){var k=mode=='mix'?four[i%4]:mode,l=mode=='mix'?save.level[k]:level;ids.push(fresh(k,l,Numbers.modes[k][l].n,Numbers.modes[k][l].eq,seen))}if(mode=='mix')ids=mix(ids)}
   // 며칠 전에 틀린 문제를 한 판에 하나까지만 섞는다
   var due=Object.keys(save.wrong).filter(function(id){return save.wrong[id]<=Date.now()&&find(id)&&ids.indexOf(id)<0&&(mode=='mix'?id[0]!='e':id.indexOf(mode[0]=='e'?mode+'.':mode+'.'+level+'.')==0)})[0];
   if(due)ids[ids.length-1]=due;
   keep();return ids}
 function begin(mode,level){S={scr:'play',mode:mode,level:level,ids:build(mode,level),i:0,first:0,got:[]};load()}
-function load(){var id=S.ids[S.i],p=id.split('.');S.q=find(id).make(+p[2]);S.no=[];S.slip=false;S.miss=0;S.done=false;S.sel=null;S.put=[];S.n=0;S.deal=0;S.hint=false;S.flash=[];S.anim=true;draw();
-  if(!eng())speak([[S.q.text,'ko']]);else{hush();warm(S.q);if(S.i==0)speak([[ask(),'ko']])}}
+function load(){var id=S.ids[S.i],p=id.split('.');S.q=find(id).make(+p[2]);S.no=[];S.slip=false;S.miss=0;S.done=false;S.sel=null;S.put=[];S.n=0;S.deal=0;S.hint=false;S.flash=[];S.anim=true;if(brain())Puzzle.begin(S.q);draw();
+  if(!eng())speak(told(S.q));else{hush();if(S.i==0)speak([[ask(),'ko']])}
+  warm(S.q);if(S.ids[S.i+1]){p=S.ids[S.i+1].split('.');warm(find(S.ids[S.i+1]).make(+p[2]))}}
 function eng(){return S.mode[0]=='e'}
+function brain(){return !!Puzzle.modes[S.mode]}
+function told(q){return[[q.text,'ko']].concat(q.help&&S.i==0?[[q.help,'ko']]:[])}
 function win(){S.done=true;S.flash=[];tune([523,659,784,1047]);var id=S.ids[S.i],q=S.q;
-  if(S.slip)save.wrong[id]=Date.now()+2*DAY;else{S.first++;delete save.wrong[id]}
+  if(S.slip){if(!brain())save.wrong[id]=Date.now()+2*DAY}else{S.first++;delete save.wrong[id]}
   keep();
   draw();
   if(eng())speak(q.story?lines(q).slice(0,q.text.length):lines(q),600);
-  else speak([[say(q.x,q.op,q.y,q.a),'ko']].concat(q.op=='÷'?[[say(q.y,'×',q.a,q.x),'ko']]:[]),600)}
+  else speak(brain()?[[q.win,'ko']]:solved(q),600)}
 function say(x,op,y,a){return x+{'+':' 더하기 ','−':' 빼기 ','×':' 곱하기 ','÷':' 나누기 '}[op]+y+([2,4,5,9].indexOf(y%10)>=0?'는 ':'은 ')+a+'!'}
 function slip(words){S.slip=true;S.miss++;S.flash=words||[];tune([330,294],.13);clearTimeout(timer);if(words)timer=setTimeout(function(){if(S.flash&&S.flash.length&&!S.done){S.flash=[];draw()}},2600)}
 function sticker(){var left=STICK.filter(function(k){return save.stickers.indexOf(k)<0});if(!left.length)return null;var k=left[rnd(left.length)];save.stickers.push(k);S.got.push(k);keep();return k}
@@ -89,7 +96,7 @@ var act={
   newbook:function(){save.books++;save.stickers=[];keep();draw()},
   stick:function(k){speak([[k,'en']])},
   word:function(w){w=w.replace(/[^A-Za-z']/g,'');speak([[w,'en']])},
-  read:function(){var q=S.q;speak(eng()?lines(q):[[q.text,'ko']])},
+  read:function(){var q=S.q;speak(eng()?lines(q):told(q))},
   hint:function(){S.hint=true;draw()},
   deal:function(){if(S.done||S.deal>=S.q.a)return;S.deal++;tune([440+S.deal*50]);draw()},
   choose:function(i){var q=S.q,o=q.opts[+i];if(S.done||S.no.indexOf(+i)>=0)return;if(o===q.a)return win();S.no.push(+i);slip();if(S.miss==1&&!q.story)speak([['다시 읽어 볼까?','ko']],350);if(q.story)speak([['반짝이는 문장을 다시 읽어 봐!','ko']],350);draw()},
@@ -123,6 +130,8 @@ function drop(k,t){
   var it=q.items.filter(function(x){return x.k==k})[0],right=q.goals.filter(function(x){return x[0]==k})[0];
   slip(right?right[1].split(' '):S.q.goals.filter(function(x){return !used(x[0])})[0][0].split(' '));draw()}
 
+Object.keys(Puzzle.act).forEach(function(k){act['p-'+k]=function(v){if(!S.done&&brain())Puzzle.act[k](v)}});
+Puzzle.start({btn:function(a,v,h,c,x){return btn('p-'+a,v,h,c,x)},draw:draw,win:function(){win()},speak:speak,tune:tune,hush:hush,done:function(){return S.done},helped:function(){S.slip=true},now:function(g){return S.scr=='play'&&!S.pop&&Puzzle.state()===g}});
 app.addEventListener('click',function(e){wake();if(dragged){dragged=false;return}var b=e.target.closest('[data-a]');if(b&&!b.disabled)act[b.dataset.a](b.dataset.v)});
 // 끌기: 손가락을 따라다니는 그림을 만들고, 놓은 자리의 받을 곳을 찾는다
 var drag=null,dragged=false;
@@ -145,7 +154,7 @@ function round(a,ic,label){return btn(a,'',A.wrap(ICON[ic]),'round','aria-label=
 function mute(){return round('mute',save.mute?'off':'on',save.mute?'소리 켜기':'소리 끄기')}
 function pal(k,m){return A.wrap(k=='Soyi'?A.soyi(m):A.animal(k,{mood:m}),0,k)}
 function stickPic(k){return k=='cake'||k=='star'?A.wrap(A.thing(k),0,k):pal(k)}
-function ask(){var q=S.q;if(!eng())return q.text;return '소이야, '+(q.story?'이야기를 읽고 답을 골라 줘!':q.t=='choose'?'읽고 맞는 그림을 골라 줘!':q.t=='tap'?'읽고 그대로 눌러 줘!':q.t=='count'?'읽고 바구니에 담아 줘!':'읽고 그대로 옮겨 줘!')}
+function ask(){var q=S.q;if(brain())return Puzzle.msg()||q.text;if(!eng())return q.text;return '소이야, '+(q.story?'이야기를 읽고 답을 골라 줘!':q.t=='choose'?'읽고 맞는 그림을 골라 줘!':q.t=='tap'?'읽고 그대로 눌러 줘!':q.t=='count'?'읽고 바구니에 담아 줘!':'읽고 그대로 옮겨 줘!')}
 function words(t,hot){return '<span class="line '+(hot?'hot':'')+'">'+t.split(' ').map(function(w){var c=w.toLowerCase().replace(/[^a-z']/g,'');return '<button type="button" class="w '+(S.flash.indexOf(c)>=0?'hot':'')+'" data-a="word" data-v="'+w.replace(/"/g,'')+'">'+w+'</button>'}).join(' ')+'</span>'}
 function sentence(){var q=S.q;return '<div class="sent '+(q.story?'story':'')+'" lang="en">'+q.text.map(function(t,i){return words(t,q.story&&(S.miss>0||S.done)&&i==q.key)}).join(' ')+'</div>'+(q.ask?'<div class="sent qn" lang="en">'+words(q.ask)+'</div>':'')}
 function state(i,right){return S.no.indexOf(i)>=0?'no':S.done&&right?'yes':''}
@@ -184,15 +193,15 @@ home:function(){
   function lv(m,n){return btn('go',m+'-'+n,n+'','lv '+(save.level[m]==n?'now':''),'aria-label="'+NAMES[m]+' '+n+'단계"')}
   return '<div class="top"><span class="grow"></span>'+btn('book','','스티커북 '+save.stickers.length+' / '+STICK.length,'pill')+mute()+'</div><h1>소이의 숲속 심부름</h1><div class="menu">'+
   '<section><div class="who">'+pal('rabbit','happy')+'<h2>토끼랑 영어 읽기</h2></div>'+['e1','e2','e3'].map(function(m,i){return btn('go',m+'-'+(i+1),'<b>'+(i+1)+'</b>'+NAMES[m],'wide '+(save.eng==i+1?'now':''))}).join('')+'</section>'+
-  '<div class="mid">'+pal('Soyi','happy')+'</div>'+
-  '<section><div class="who">'+pal('dog','happy')+'<h2>보리랑 숫자 놀이</h2></div>'+['add','sub','mul','div'].map(function(m){return '<div class="lvrow"><span>'+NAMES[m]+'</span>'+lv(m,1)+lv(m,2)+lv(m,3)+'</div>'}).join('')+btn('go','mix-1',NAMES.mix,'wide mixb')+'</section></div>'},
+    '<section><div class="who">'+pal('dog','happy')+'<h2>보리랑 숫자 놀이</h2></div>'+['add','sub','mul','div'].map(function(m){return '<div class="lvrow"><span>'+NAMES[m]+'</span>'+lv(m,1)+lv(m,2)+lv(m,3)+'</div>'}).join('')+btn('go','mix-1',NAMES.mix,'wide mixb')+'</section>'+
+  '<section><div class="who">'+pal('Soyi','happy')+'<h2>소이랑 퍼즐 놀이</h2></div>'+['tan','path'].map(function(m){return '<h3>'+NAMES[m]+'</h3><div class="lvrow three">'+lv(m,1)+lv(m,2)+lv(m,3)+'</div>'}).join('')+'</section></div>'},
 play:function(){var q=S.q,e=eng();
   if(S.pop)return '<div class="top">'+round('home','home','처음으로')+'<span class="grow"></span>'+mute()+'</div><div class="prize"><h1>스티커 한 장!</h1><div class="big">'+stickPic(S.pop)+'</div>'+btn('more','','계속하기','next')+'</div>';
   return '<div class="top trail">'+round('home','home','처음으로')+'<div class="path" role="img" aria-label="'+S.ids.length+'문제 중 '+(S.i+1)+'번째">'+S.ids.map(function(_,i){return '<i class="'+(i<S.i||i==S.i&&S.done?'on':'')+'">'+(i==S.i?A.wrap(A.soyi(S.done?'happy':'')):'')+'</i>'}).join('')+'</div>'+mute()+'</div>'+
-  '<div class="play '+(e?'eng ':'num ')+q.t+(q.story?' tale':'')+(S.anim?' in':'')+'"><div class="ask"><div class="host">'+pal(e?'rabbit':q.shop?'squirrel':'dog',S.done?'happy':'')+'</div><div class="say">'+(S.done?'잘했어!':ask())+'</div>'+round('read','on','소리로 듣기')+'</div>'+
-  (e?sentence():'')+'<div class="work">'+body[q.t](q)+'</div>'+
-  (e||S.done?'':answers(q))+
-  (S.done?btn('next','',S.i==S.ids.length-1?'다 했다!':'다음','next'):!e&&!S.hint&&!q.show?btn('hint','','그림으로 보기','soft'):'')+'</div>'},
+  '<div class="play '+(e?'eng ':'num ')+(brain()?'puz':q.t)+(q.story?' tale':'')+(S.anim?' in':'')+'"><div class="ask"><div class="host">'+pal(e?'rabbit':q.shop?'squirrel':q.t=='tan'?'cat':q.t=='path'?'frog':'dog',S.done?'happy':'')+'</div><div class="say">'+(S.done?q.win||'잘했어!':ask())+'</div>'+round('read','on','소리로 듣기')+'</div>'+
+  (e?sentence():'')+'<div class="work">'+(brain()?Puzzle.body(q,S.done):body[q.t](q))+'</div>'+
+  (e||S.done||brain()?'':answers(q))+
+  (S.done?btn('next','',S.i==S.ids.length-1?'다 했다!':'다음','next'):!e&&!S.hint&&!q.show&&!brain()?btn('hint','','그림으로 보기','soft'):'')+'</div>'},
 prize:function(){return '<div class="top">'+round('home','home','처음으로')+'<span class="grow"></span>'+mute()+'</div><div class="prize"><h1>'+(S.full?'스티커북 완성!':S.up?'다음 단계로!':'참 잘했어!')+'</h1><div class="cheer">'+pal('rabbit','happy')+pal('Soyi','happy')+pal('dog','happy')+'</div>'+
   (S.got.length?'<div class="got">'+S.got.map(function(k){return '<div>'+stickPic(k)+'</div>'}).join('')+'</div>':'')+'<div class="row">'+btn('go',S.mode+'-'+S.level,'한 번 더','next')+btn('book','','스티커북','next alt')+'</div></div>'},
 book:function(){var full=save.stickers.length==STICK.length;return '<div class="top">'+round('home','home','처음으로')+'<h2>스티커북'+(save.books?' '+(save.books+1)+'권':'')+'</h2>'+mute()+'</div>'+(full?'<div class="row full"><p>소이야, 다 모았어!</p>'+btn('newbook','','새 스티커북 시작','next')+'</div>':'')+'<div class="stickers">'+STICK.map(function(k){return save.stickers.indexOf(k)>=0?btn('stick',k,stickPic(k)+'<span>'+k+'</span>'):'<div aria-label="아직 못 받은 스티커">'+stickPic(k)+'<span>?</span></div>'}).join('')+'</div>'}
