@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>송년회 점수판</title>
+<meta name="claude:search" content="A, B, C, D 네 조의 게임 점수를 버튼으로 매기는 점수판. 문제마다 이긴 조를 누르면 배점이 더해지고, 되돌리기와 순위 발표 화면이 있다. 진행자용 휴대폰 스코어보드.">
+<style>
+:root{--bg:#f4f6f8;--card:#fff;--tx:#16202a;--sub:#5d6b78;--line:#d5dde4;--A:#d64545;--B:#2266c9;--C:#1f8a52;--D:#8a4fc0}
+@media (prefers-color-scheme:dark){:root{--bg:#10151b;--card:#1b232c;--tx:#eef2f5;--sub:#9aa8b5;--line:#2e3945}}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--tx);font-family:system-ui,sans-serif;max-width:480px;margin:0 auto;padding:0 12px 24px}
+button,select{font:inherit;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:12px;touch-action:manipulation;cursor:pointer}
+button:disabled{opacity:.35}
+header{position:sticky;top:0;background:var(--bg);padding:10px 0;display:grid;grid-template-columns:repeat(4,1fr);gap:6px;z-index:1}
+.t{background:var(--card);border-radius:12px;border-top:5px solid;text-align:center;padding:6px 0}
+.t b{display:block;font-size:28px;font-variant-numeric:tabular-nums}
+.t small{color:var(--sub)}
+.t.top{outline:3px solid #e8b62c}
+#jump{width:100%;padding:10px}
+#q{background:var(--card);border-radius:16px;padding:16px;text-align:center;margin:10px 0;min-height:132px}
+#q .g{color:var(--sub)}
+#q h1{font-size:23px;margin:6px 0}
+#teams{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+#teams .main{width:100%;height:88px;font-size:30px;font-weight:800;border:3px solid}
+.pm{display:flex;gap:4px;margin-top:4px}
+.pm button{flex:1;height:44px;font-weight:700}
+#teams .main span{display:block;font-size:13px;font-weight:400}
+.row{display:flex;gap:8px;margin-top:10px}
+.row button{flex:1;padding:16px 4px}
+#next{flex:1.6;background:var(--tx);color:var(--bg);font-weight:700}
+#result{display:none}
+#result li{list-style:none;background:var(--card);border-radius:14px;border-left:8px solid;padding:16px;margin:10px 0;font-size:24px;display:flex;justify-content:space-between}
+.adj{display:flex;gap:8px;align-items:center;margin-top:8px}
+.adj span{flex:1;font-weight:700}
+.adj button{padding:10px 18px}
+h2{margin-top:20px;font-size:16px}
+</style>
+</head>
+<body>
+<header id="board"></header>
+<main id="play">
+<select id="jump" aria-label="문제 선택"></select>
+<div id="q"></div>
+<div id="teams"></div>
+<div class="row"><button id="prev">이전</button><button id="undo">되돌리기</button><button id="next">다음</button></div>
+<div class="row"><button id="toResult">순위 발표 · 점수 수정</button></div>
+</main>
+<section id="result">
+<div class="row"><button id="back">게임으로</button><button id="reveal">다음 순위 공개</button></div>
+<ul id="ranks"></ul>
+<h2>점수 직접 수정 (10점 단위)</h2>
+<div id="adjust"></div>
+<div class="row"><button id="reset">전체 초기화</button></div>
+</section>
+<script>
+const T=['A','B','C','D'], Q=[];
+const add=(game,id,title,pts,note)=>Q.push({game,id,title,pts,note});
+add('풍선 크게 불기','balloon','10초 동안 가장 크게',50);
+add('자 떨어뜨려 잡기','ruler','눈금이 가장 낮은 조',30);
+add('포스트잇 털기','postit','30초, 가장 많이 떨어뜨린 조',50);
+add('눈 감고 한 발 서기','foot','가장 오래 버틴 조',40);
+const songs={A:['ATEEZ - BAD','손담비 - 미쳤어','마카레나'],B:['코르티스 - REDRED','DJ DOC - DOC와 춤을','마이클 잭슨 - Billie Jean'],C:['최예나 - 캐치 캐치','크레용팝 - 빠빠빠','LMFAO - Party Rock Anthem'],D:['사자보이즈 - Soda Pop','티아라 - Roly-Poly','싸이 - 젠틀맨']};
+T.forEach(t=>songs[t].forEach((s,i)=>add('춤신춤왕','dance'+t+i,s,10,t+'조 춤 '+(i+1)+'/3')));
+for(let i=1;i<=13;i++)add('명대사 따라하기','line'+i,'명대사 '+i+'번',10,i+' / 13');
+for(let i=1;i<=7;i++)add('동료를 찾아라','poster'+i,'포스터 '+i+'번',10,i+' / 7');
+
+const KEY='yearend2026-score';
+let S={i:0,won:{},adj:{A:0,B:0,C:0,D:0}}, hist=[], shown=0, armed=false;
+try{const v=JSON.parse(localStorage.getItem(KEY));if(v&&v.won&&v.adj)S=v}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const $=id=>document.getElementById(id);
+const total=t=>S.adj[t]+Q.reduce((n,q)=>n+((S.won[q.id]||[]).includes(t)?q.pts:0),0);
+const remember=()=>hist.push(JSON.stringify({i:S.i,won:S.won,adj:S.adj}));
+
+Q.forEach((q,i)=>$('jump').add(new Option((i+1)+'. '+q.game+' · '+q.title,i)));
+
+function draw(){
+  const max=Math.max(...T.map(total));
+  $('board').innerHTML=T.map(t=>`<div class="t${max>0&&total(t)===max?' top':''}" style="border-top-color:var(--${t})"><small>${t}조</small><b>${total(t)}</b></div>`).join('');
+  const q=Q[S.i], won=S.won[q.id]||[];
+  $('jump').value=S.i;
+  $('q').innerHTML=`<div class="g">${q.game} · ${q.pts}점</div><h1>${q.title}</h1><div class="g">${q.note||''}</div>`;
+  $('teams').innerHTML=T.map(t=>{const on=won.includes(t);return `<div><button class="main" data-t="${t}" aria-pressed="${on}" style="border-color:var(--${t});${on?`background:var(--${t});color:#fff`:''}">${t}조<span>${on?'✓ +'+q.pts+'점':'누르면 +'+q.pts}</span></button><div class="pm"><button data-a="${t}" data-d="-10" aria-label="${t}조 10점 빼기">−10</button><button data-a="${t}" data-d="10" aria-label="${t}조 10점 더하기">+10</button></div></div>`}).join('');
+  $('prev').disabled=S.i===0;
+  $('next').textContent=S.i===Q.length-1?'순위 발표':'다음';
+  $('undo').disabled=!hist.length;
+  const order=[...T].sort((a,b)=>total(b)-total(a));
+  $('ranks').innerHTML=order.map((t,i)=>{const rank=1+order.filter(o=>total(o)>total(t)).length;const open=i>=4-shown;return `<li style="border-left-color:var(--${t})"><span>${rank}등 ${open?t+'조':'?'}</span><b>${open?total(t)+'점':''}</b></li>`}).join('');
+  $('adjust').innerHTML=T.map(t=>`<div class="adj"><span>${t}조 ${total(t)}점</span><button data-a="${t}" data-d="-10">−10</button><button data-a="${t}" data-d="10">+10</button></div>`).join('');
+  $('reveal').disabled=shown>=4;
+  save();
+}
+const show=r=>{$('result').style.display=r?'block':'none';$('play').style.display=r?'none':'block';$('board').style.visibility=r?'hidden':'visible';shown=0;armed=false;$('reset').textContent='전체 초기화';draw();scrollTo(0,0)};
+
+const bump=b=>{remember();S.adj={...S.adj,[b.dataset.a]:S.adj[b.dataset.a]+Number(b.dataset.d)};draw()};
+$('teams').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.a)return bump(b);remember();const id=Q[S.i].id,w=S.won[id]||[],t=b.dataset.t;S.won={...S.won,[id]:w.includes(t)?w.filter(x=>x!==t):[...w,t]};draw()};
+$('prev').onclick=()=>{S.i--;draw()};
+$('next').onclick=()=>{if(S.i===Q.length-1)return show(true);S.i++;draw()};
+$('jump').onchange=e=>{S.i=+e.target.value;draw()};
+$('undo').onclick=()=>{if(hist.length){Object.assign(S,JSON.parse(hist.pop()));draw()}};
+$('toResult').onclick=()=>show(true);
+$('back').onclick=()=>show(false);
+$('reveal').onclick=()=>{shown++;draw()};
+$('adjust').onclick=e=>{const b=e.target.closest('button');if(b)bump(b)};
+$('reset').onclick=()=>{if(!armed){armed=true;$('reset').textContent='한 번 더 누르면 모두 지워집니다';return}remember();S={i:0,won:{},adj:{A:0,B:0,C:0,D:0}};show(false)};
+draw();
+</script>
+</body>
+</html>
